@@ -72,13 +72,16 @@ class ComplianceError(RuntimeError):
 
 def default_state_dir() -> Path:
     """Return user-scoped config directory for compliance acceptance state."""
-    override = os.environ.get("VYTAL_BREAKDOWN_STATE_DIR", "").strip()
+    override = (
+        os.environ.get("VYTAL_KIT_STATE_DIR", "").strip()
+        or os.environ.get("VYTAL_BREAKDOWN_STATE_DIR", "").strip()
+    )
     if override:
         return Path(override).expanduser()
     xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
     if xdg:
-        return Path(xdg).expanduser() / "vytal-reference-breakdown"
-    return Path.home() / ".config" / "vytal-reference-breakdown"
+        return Path(xdg).expanduser() / "vytal-kit"
+    return Path.home() / ".config" / "vytal-kit"
 
 
 def _compliance_state_file(state_dir: Path | None = None) -> Path:
@@ -86,12 +89,14 @@ def _compliance_state_file(state_dir: Path | None = None) -> Path:
     return base / "compliance.json"
 
 
-def has_accepted_compliance(state_dir: Path | None = None) -> bool:
-    """Check whether compliance terms have already been accepted."""
-    env_flag = os.environ.get("VYTAL_BREAKDOWN_ACCEPT_TERMS", "").strip().lower()
-    if env_flag in {"1", "true", "yes", "accepted"}:
-        return True
-    state_file = _compliance_state_file(state_dir)
+def _accept_terms_env_enabled() -> bool:
+    for var in ("VYTAL_KIT_ACCEPT_TERMS", "VYTAL_BREAKDOWN_ACCEPT_TERMS"):
+        if os.environ.get(var, "").strip().lower() in {"1", "true", "yes", "accepted"}:
+            return True
+    return False
+
+
+def _read_accepted_state_file(state_file: Path) -> bool:
     if not is_safe_regular_file(state_file):
         return False
     try:
@@ -99,6 +104,23 @@ def has_accepted_compliance(state_dir: Path | None = None) -> bool:
     except (OSError, ValueError):
         return False
     return bool(data.get("accepted") is True and data.get("terms_version") == TERMS_VERSION)
+
+
+def has_accepted_compliance(state_dir: Path | None = None) -> bool:
+    """Check whether compliance terms have already been accepted."""
+    if _accept_terms_env_enabled():
+        return True
+    if _read_accepted_state_file(_compliance_state_file(state_dir)):
+        return True
+    if state_dir is None:
+        xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
+        legacy_dir = (
+            Path(xdg).expanduser() / "vytal-reference-breakdown"
+            if xdg
+            else Path.home() / ".config" / "vytal-reference-breakdown"
+        )
+        return _read_accepted_state_file(legacy_dir / "compliance.json")
+    return False
 
 
 def record_compliance_acceptance(state_dir: Path | None = None, source: str = "cli_flag") -> Path:
@@ -135,8 +157,7 @@ def ensure_compliance_accepted(
         }
 
     if has_accepted_compliance(state_dir=state_dir):
-        env_flag = os.environ.get("VYTAL_BREAKDOWN_ACCEPT_TERMS", "").strip().lower()
-        source = "env" if env_flag in {"1", "true", "yes", "accepted"} else "persisted_state"
+        source = "env" if _accept_terms_env_enabled() else "persisted_state"
         return {
             "accepted": True,
             "terms_version": TERMS_VERSION,

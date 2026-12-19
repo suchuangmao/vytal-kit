@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source License Compliance
 
-`vytal-reference-breakdown` is licensed under the **Apache License 2.0** (`Apache-2.0`) and is designed as a standalone, commercially permissible local media analysis toolkit with **zero GPL, zero LGPL, and zero NonCommercial (NC) declared or transitive dependencies**.
+`vytal-kit` is licensed under the **Apache License 2.0** (`Apache-2.0`) and is designed as a standalone, commercially permissible local media analysis toolkit with **zero GPL, zero LGPL, and zero NonCommercial (NC) declared or transitive dependencies**.
 
 ## 1. Core Runtime Dependencies
 

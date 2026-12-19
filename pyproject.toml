@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vytal-reference-breakdown"
+name = "vytal-kit"
 version = "1.0.0"
-description = "Standalone, commercially permissible local video/audio reference breakdown toolkit with L0/L1 FFmpeg/NumPy processing, adaptive vocal clip selection, pure-NumPy Chroma verification, visual physics probing, and opt-in official BYOK recognition."
+description = "Local video & audio breakdown toolkit for Vytal — extract clean vocals, analyze BGM rhythm & shot pacing (Apache-2.0)"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
@@ -43,7 +43,13 @@ dev = [
   "ruff>=0.8",
 ]
 
+[project.urls]
+Homepage = "https://github.com/suchuangmao/vytal"
+Repository = "https://github.com/suchuangmao/vytal-kit"
+Documentation = "https://agent.ai-tools.cn/video-workflow-skill"
+
 [project.scripts]
+vytal-kit = "vytal_breakdown.cli:main"
 vytal-breakdown = "vytal_breakdown.cli:main"
 
 [tool.setuptools.packages.find]

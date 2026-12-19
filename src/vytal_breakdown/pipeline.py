@@ -39,8 +39,10 @@ def run_doctor() -> dict[str, Any]:
     ffmpeg_ver = get_tool_version("ffmpeg")
     ffprobe_ver = get_tool_version("ffprobe")
     return {
-        "package": "vytal-reference-breakdown",
+        "package": "vytal-kit",
         "version": __version__,
+        "schema_version": "1.0.0",
+        "cli_commands": ["vytal-kit", "vytal-breakdown"],
         "python": {
             "version": sys.version.split()[0],
             "platform": platform.platform(),
@@ -74,7 +76,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "# Vytal 本地参考视频/音频拆解报告",
         "",
         f"- **生成时间 (UTC)**：`{report.get('generated_at')}`",
-        f"- **工具版本**：`vytal-reference-breakdown {report.get('version')}`（许可：`Apache-2.0`｜计算后端：`{report.get('numerical_backend')}`）",
+        f"- **工具版本**：`vytal-kit {report.get('version')}`（许可：`Apache-2.0`｜计算后端：`{report.get('numerical_backend')}`）",
         f"- **零留存模式 (`--ephemeral`)**：`{report.get('ephemeral')}`",
         f"- **输入指纹 (`artifact_sha256`)**：`{media.get('artifact_sha256')}`",
         f"- **输入时长 / 音视频流**：`{media.get('duration_sec')}s`｜视频 `{media.get('has_video')}`（`{media.get('video_codec')}` {media.get('width')}x{media.get('height')}）｜音频 `{media.get('has_audio')}`（`{media.get('audio_codec')}` {media.get('sample_rate')}Hz）",
@@ -309,8 +311,9 @@ def run_breakdown(
                     win["path"] = "<ephemeral_purged>"
 
         report: dict[str, Any] = {
-            "package": "vytal-reference-breakdown",
+            "package": "vytal-kit",
             "version": __version__,
+            "schema_version": "1.0.0",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "numerical_backend": compute_backend_name(),
             "ephemeral": cfg.ephemeral,

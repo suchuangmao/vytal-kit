@@ -484,7 +484,7 @@ def _default_http_post(url: str, body: bytes, content_type: str, timeout: float)
         data=body,
         headers={
             "Content-Type": content_type,
-            "User-Agent": "vytal-reference-breakdown/1.0",
+            "User-Agent": "vytal-kit/1.0",
             "Host": hostname,
         },
         method="POST",

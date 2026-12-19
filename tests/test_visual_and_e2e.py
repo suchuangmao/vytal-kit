@@ -21,7 +21,9 @@ from vytal_breakdown.visual_probe import probe_visual_physics
 class TestVisualAndE2E(unittest.TestCase):
     def test_doctor_reports_tools_engines_and_compliance(self) -> None:
         info = run_doctor()
-        self.assertEqual(info["package"], "vytal-reference-breakdown")
+        self.assertEqual(info["package"], "vytal-kit")
+        self.assertEqual(info["schema_version"], "1.0.0")
+        self.assertIn("vytal-kit", info["cli_commands"])
         self.assertTrue(info["system_tools"]["ffmpeg"]["available"])
         self.assertTrue(info["system_tools"]["ffprobe"]["available"])
         self.assertTrue(info["separation_engines"]["ffmpeg_dsp"]["available"])

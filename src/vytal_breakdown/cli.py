@@ -1,4 +1,4 @@
-"""Command-line interface for vytal-reference-breakdown."""
+"""Command-line interface for vytal-kit."""
 
 from __future__ import annotations
 
@@ -81,14 +81,15 @@ def _add_compliance_flags(parser: argparse.ArgumentParser) -> None:
         "--state-dir",
         type=str,
         default=None,
-        help="自定义合规确认状态目录（默认 ~/.config/vytal-reference-breakdown）",
+        help="自定义合规确认状态目录（默认 ~/.config/vytal-kit）",
     )
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="vytal-breakdown",
-        description="Vytal 纯本地参考视频/音频独立拆解与声画物理分析工具（Apache-2.0）",
+        prog="vytal-kit",
+        description="Vytal 官方本地音视频拆解工具箱（vytal-kit）— 提取干净人声、分析配乐节拍与镜头节奏（Apache-2.0）",
+        epilog="Vytal 官方生态：总入口 https://github.com/suchuangmao/vytal ｜公开技能 https://agent.ai-tools.cn/video-workflow-skill ｜轻量主 CLI https://agent.ai-tools.cn/vytal-cli/guide.md",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -244,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
             if not media_info.has_audio:
                 raise MediaToolError(
                     f"输入文件不包含音频流（无音轨），无法执行人声/BGM 分离: {media_path.name}。"
-                    "如需仅分析画面，请改用 `vytal-breakdown probe-visual`。"
+                    "如需仅分析画面，请改用 `vytal-kit probe-visual`。"
                 )
             extract_channels = 1 if media_info.channels == 1 else 2
             out_dir = ensure_safe_dir(args.output)

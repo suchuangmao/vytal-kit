@@ -1,11 +1,19 @@
-# Vytal Reference Breakdown (`vytal-reference-breakdown`)
+# Vytal Kit (`vytal-kit`)
 
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-green.svg)](#快速开始)
 
-**商业化合规、纯本地独立实现的短视频/音频工程拆解与声画物理分析工具箱**。
+**Vytal 官方本地音视频拆解工具箱**——一键提取干净人声、分析配乐节拍与镜头节奏，输出标准化 JSON 蓝图直接喂给 AI 视频工作流复刻同款。
 
-本仓库从零独立编写，坚持 **0 GPL / 0 LGPL / 0 CC-BY-NC 依赖、0 捆绑第三方 AI 模型权重、0 逆向私有接口、0 版权音频下载、0 擅自付费/克隆** 的商业合规底座，开箱即可基于系统 `ffmpeg`/`ffprobe` + Python/NumPy 完成高质量干声精选、声学核对与视觉物理测量，并可平滑衔接 **速创猫 Vytal** 官方工作流生态。
+**Local video & audio breakdown toolkit for Vytal** — extract clean vocals, analyze BGM rhythm & shot pacing, and feed structured JSON blueprints straight into AI video workflows.
+
+> **Vytal 三层轻重分离官方生态（双向直连）**
+> - **官方总入口（Official Hub）**：[suchuangmao/vytal](https://github.com/suchuangmao/vytal)
+> - **层 1 · 公开视频工作流技能（0 重依赖编排）**：[agent.ai-tools.cn/video-workflow-skill](https://agent.ai-tools.cn/video-workflow-skill)
+> - **层 2 · 轻量主 CLI（`vytal`，仅需 Node 18+）**：[agent.ai-tools.cn/vytal-cli/guide.md](https://agent.ai-tools.cn/vytal-cli/guide.md)
+> - **层 3 · 本地重媒体拆解引擎（本仓，`vytal-kit`）**：[suchuangmao/vytal-kit](https://github.com/suchuangmao/vytal-kit)
+
+本仓库从零独立编写，坚持 **0 GPL / 0 LGPL / 0 CC-BY-NC 依赖、0 捆绑第三方 AI 模型权重、0 逆向私有接口、0 版权音频下载、0 擅自付费/克隆** 的商业合规底座，承接系统 `ffmpeg`/`ffprobe` + Python/NumPy 本地重媒体分析与可选隔离语音分离，并输出稳定版本化 `report.json`（含 `schema_version` 与永久锁定 `auto_cloned: false`）供 Vytal 公开技能与轻量主 CLI 无缝消费。
 
 ---
 
@@ -52,45 +60,48 @@
 ### 安装
 
 ```bash
-# 基础安装（仅 BSD-3 的 numpy，0 GPL / 0 LGPL / 0 非商用声明与传递依赖）
+# 推荐：一行独立工具安装（隔离环境，不污染全局 Python）
+uv tool install git+https://github.com/suchuangmao/vytal-kit
+
+# 或使用 pip 安装（仅 BSD-3 的 numpy，0 GPL / 0 LGPL / 0 非商用依赖）
+pip install git+https://github.com/suchuangmao/vytal-kit
+
+# 本地源码开发安装
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
-
-# 安装开发与测试依赖（MIT）
 pip install -e ".[dev]"
 ```
 
-> 注：如需在本地启用可选 AI 降噪/分离引擎（如 Rust `deepFilter` CLI 或独立环境中的 `ClearerVoice-Studio` / `Spleeter`），请另行在独立环境安装并核验上游许可证（详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）。
+> 注：CLI 主命令为 `vytal-kit`（同时保留别名 `vytal-breakdown` 向后兼容）。如需在本地启用可选 AI 降噪/分离引擎（如 Rust `deepFilter` CLI 或独立环境中的 `ClearerVoice-Studio` / `Spleeter`），请另行在独立环境安装并核验上游许可证（详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）。
 
 ### 常用命令
 
 ```bash
 # 1. 环境、引擎与 BYOK 环境变量配置状态自检（隐藏密钥明文）
-vytal-breakdown doctor --json
+vytal-kit doctor --json
 
 # 2. 查看完整合规声明与声音权边界
-vytal-breakdown compliance-info
+vytal-kit compliance-info
 
 # 3. 完整拆解一条本地合法参考视频（L0/L1 开箱可跑）
-vytal-breakdown breakdown "./demo.mp4" \
+vytal-kit breakdown "./demo.mp4" \
   --vocal-clip-sec 15 --vocal-candidates 3 --keyframes 8 \
   -o "./outputs/demo" --accept-compliance-terms --json
 
 # 4. 零留存模式（用毕自动清理中间音频，仅保留 JSON/MD 报告）
-vytal-breakdown breakdown "./demo.mp4" --ephemeral \
+vytal-kit breakdown "./demo.mp4" --ephemeral \
   -o "./outputs/demo_report" --accept-compliance-terms --json
 
 # 5. 双轨纯 NumPy 色度声学核对
-vytal-breakdown verify-match "./outputs/demo/04_bgm/bgm_boosted.wav" "./my_bgm/track01.wav" \
+vytal-kit verify-match "./outputs/demo/04_bgm/bgm_boosted.wav" "./my_bgm/track01.wav" \
   --accept-compliance-terms --json
 
 # 6. 纯离线匹配用户自有合规曲库目录
-vytal-breakdown match-library "./outputs/demo/04_bgm/bgm_boosted.wav" \
+vytal-kit match-library "./outputs/demo/04_bgm/bgm_boosted.wav" \
   --library-dir "./my_bgm" --top-k 5 --accept-compliance-terms --json
 
 # 7. 独立运行纯 FFmpeg 视觉物理探针
-vytal-breakdown probe-visual "./demo.mp4" --keyframes 6 -o "./outputs/frames" \
+vytal-kit probe-visual "./demo.mp4" --keyframes 6 -o "./outputs/frames" \
   --accept-compliance-terms --json
 ```
 
@@ -107,14 +118,15 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 pytest
 ```
 
-### 后续演进规划
-- 独立 `recognize` 单步子命令与云端媒体处理适配器（如腾讯云 MPS 官方开放 API BYOK 适配）将视社区与业务场景按需排期迭代。
+### 与 Vytal 官方工作流联动
+- 轻量编排与云端渲染请接入 **[Vytal 公开技能](https://agent.ai-tools.cn/video-workflow-skill)** 与 **[轻量主 CLI (`vytal`)](https://agent.ai-tools.cn/vytal-cli/guide.md)**；
+- `vytal-kit` 输出的标准 `report.json`（含 `schema_version`、`vocals.candidates`、`bgm`、`visual`、`av_timeline` 与 `auto_cloned: false`）可直接作为上游素材蓝图喂给 Vytal 视频工作流，做到三层解耦、独立演进。
 
 ---
 
 ## 【合规声明、许可边界与免责条款】
 
-1. **工具中立限定**：本 Skill 为纯本地音视频工程处理与官方开放协议适配工具，不存储、不传输、不分发任何第三方版权音视频素材，不含任何规避技术保护措施、破解平台签名、去除水印或抓取非公开数据的功能。
+1. **工具中立限定**：本工具为纯本地音视频工程处理与官方开放协议适配工具，不存储、不传输、不分发任何第三方版权音视频素材，不含任何规避技术保护措施、破解平台签名、去除水印或抓取非公开数据的功能。
 2. **素材权属与声音权承诺**：使用者承诺仅对本人原创或已获合法书面授权的本地音视频素材使用本工具；依据《民法典》第 1023 条第 2 款与《互联网信息服务深度合成管理规定》第 14 条，严禁用于侵权传播或未经说话人单独书面授权的声音克隆/深度合成，一切版权与声音权合规责任由使用者自行承担。
 3. **BYOK 与外部组件**：云端识别及工作流能力均采用 BYOK（Bring Your Own Key）标准开放协议适配，默认关闭且零擅自扣费；使用者须自行向对应官方平台（速创猫 Vytal、ACRCloud、AudD 等）签约获取合法 Key 并遵守其服务条款；本包不捆绑分发 FFmpeg 二进制或未明示商用许可的第三方 AI 模型权重，使用者在商用场景调用外部工具或自备模型权重前须自行核验上游许可证。
 

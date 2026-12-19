@@ -38,6 +38,7 @@ class TestComplianceGate(unittest.TestCase):
     def test_first_run_gate_blocks_non_interactive_without_flag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             old_env = os.environ.pop("VYTAL_BREAKDOWN_ACCEPT_TERMS", None)
+            old_kit_env = os.environ.pop("VYTAL_KIT_ACCEPT_TERMS", None)
             try:
                 with self.assertRaises(ComplianceError) as ctx:
                     ensure_compliance_accepted(
@@ -50,6 +51,8 @@ class TestComplianceGate(unittest.TestCase):
             finally:
                 if old_env is not None:
                     os.environ["VYTAL_BREAKDOWN_ACCEPT_TERMS"] = old_env
+                if old_kit_env is not None:
+                    os.environ["VYTAL_KIT_ACCEPT_TERMS"] = old_kit_env
 
     def test_accept_flag_persists_and_unblocks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -104,6 +107,7 @@ class TestComplianceGate(unittest.TestCase):
             dummy = Path(tmp) / "fake.wav"
             dummy.write_bytes(b"RIFF")
             old_env = os.environ.pop("VYTAL_BREAKDOWN_ACCEPT_TERMS", None)
+            old_kit_env = os.environ.pop("VYTAL_KIT_ACCEPT_TERMS", None)
             try:
                 rc = cli_main(
                     ["breakdown", str(dummy), "--state-dir", str(Path(tmp) / "state"), "--json"]
@@ -112,6 +116,8 @@ class TestComplianceGate(unittest.TestCase):
             finally:
                 if old_env is not None:
                     os.environ["VYTAL_BREAKDOWN_ACCEPT_TERMS"] = old_env
+                if old_kit_env is not None:
+                    os.environ["VYTAL_KIT_ACCEPT_TERMS"] = old_kit_env
 
     def test_repo_itself_passes_compliance_scanner(self) -> None:
         import hashlib
