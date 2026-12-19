@@ -1,0 +1,40 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets & user outputs (never commit media or credentials)
+.env
+.env.local
+.env.*.local
+outputs/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aac
+*.mp4
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
